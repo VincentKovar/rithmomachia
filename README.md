@@ -4,12 +4,13 @@
 
 Rithmomachia (also spelled Rhythmomachia) was played in European monasteries and schools from the 11th century. Instead of rank, every piece carries a number, and you capture and win through arithmetic. This edition is built for people who have never played it: it has a guided first move, a Hint button, and a warning when the computer is about to win.
 
-![Rithmomachia on a desktop browser, mid-game, with a hint showing](docs/screenshot-desktop.jpg)
+<img width="1600" height="1260" alt="screenshot-desktop" src="https://github.com/user-attachments/assets/46ff0f9e-2f7f-4ba6-945b-07134c53a088" />
 
 <p align="center">
-  <img src="docs/screenshot-phone.jpg" alt="Rithmomachia on a phone, with the header rolled up and the score strip above the board" width="300">
+ <img width="780" height="1688" alt="screenshot-phone" src="https://github.com/user-attachments/assets/92606c2a-70ad-444d-8f92-0709fa6dab8a" />
   &nbsp;&nbsp;
-  <img src="docs/screenshot-tour-phone.jpg" alt="The guided first move on a phone" width="300">
+<img width="780" height="1688" alt="screenshot-tour-phone" src="https://github.com/user-attachments/assets/16f3b22d-ba9f-4e63-adad-57d46d707496" />
+
 </p>
 
 ## Play it
