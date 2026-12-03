@@ -15,6 +15,12 @@ Rithmomachia (also spelled Rhythmomachia) was played in European monasteries and
 
 ## Play it
 
+**[Play Rithmomachia in your browser](https://vincentkovar.github.io/rithmomachia/)**
+
+It works on desktop and on phones, and there is nothing to install. The first time you play, a short guided tour walks you through your opening move.
+
+To run it on your own computer instead, download this repository and open `index.html` in any modern browser. No internet connection is needed, because the fonts are bundled.
+
 ## What is in it
 
 - **Medieval look:** parchment board with a gold halfway line, gilded and oxblood pieces drawn as SVG, illuminated banner, and bundled period-style fonts.
