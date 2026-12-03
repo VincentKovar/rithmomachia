@@ -15,10 +15,6 @@ Rithmomachia (also spelled Rhythmomachia) was played in European monasteries and
 
 ## Play it
 
-Open `index.html` in any modern browser (double-click it). There is nothing to install, no build step, and no internet connection needed, because the fonts are bundled.
-
-To put it online for free, use **GitHub Pages**: in your repository choose *Settings*, then *Pages*, then deploy from the `main` branch and the root folder.
-
 ## What is in it
 
 - **Medieval look:** parchment board with a gold halfway line, gilded and oxblood pieces drawn as SVG, illuminated banner, and bundled period-style fonts.
