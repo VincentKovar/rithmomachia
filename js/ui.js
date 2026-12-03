@@ -182,7 +182,7 @@
   /* ---------- sound (see RithmoSound above; synthesized, no audio files) ---------- */
   var actx = null, synth = null;
   function playSound(kind) {
-    if (!soundOn) return;
+    if (!soundOn || volume === 0) return; // a slider at zero is silent
     try {
       if (!synth) {
         actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -571,11 +571,8 @@
   var btnSound = document.getElementById("btnSound");
   var volPop = document.getElementById("volPop");
   var volSlider = document.getElementById("volSlider");
-  var btnMute = document.getElementById("btnMute");
   function refreshSoundUI() {
-    var silent = !soundOn || volume === 0;
-    btnSound.querySelector(".ico").textContent = silent ? "\u{1F507}" : (volume < 0.4 ? "\u{1F509}" : "\u{1F50A}");
-    btnMute.textContent = soundOn ? "Mute" : "Unmute";
+    btnSound.querySelector(".ico").textContent = volume === 0 ? "\u{1F507}" : (volume < 0.4 ? "\u{1F509}" : "\u{1F50A}");
     volSlider.value = Math.round(volume * 100);
   }
   function placeVolPop() { // sit just under the Sound button, kept inside the toolbar
@@ -597,18 +594,11 @@
   document.addEventListener("click", closeVolPop);
   volSlider.addEventListener("input", function () {
     volume = volSlider.value / 100;
-    if (volume > 0) soundOn = true; // moving the slider up un-mutes
     if (synth) synth.setVolume(volume);
     try { localStorage.setItem(VOL_KEY, String(volume)); } catch (e) { /* ignore */ }
     refreshSoundUI();
   });
   volSlider.addEventListener("change", function () { playSound("toggle"); }); // let you hear the new level
-  btnMute.addEventListener("click", function () {
-    soundOn = !soundOn;
-    if (soundOn && volume === 0) { volume = 0.5; if (synth) synth.setVolume(volume); }
-    refreshSoundUI();
-    if (soundOn) playSound("toggle");
-  });
   refreshSoundUI();
   function gameInProgress() {
     return Object.keys(game.pieces).some(function (id) {

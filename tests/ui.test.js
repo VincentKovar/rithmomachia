@@ -189,7 +189,7 @@ test("a whole game by clicking: scores, captured-piece popup and ending all work
   } finally { g.close(); }
 });
 
-test("the Sound button opens a volume panel, and the slider and Mute button work", async () => {
+test("the Sound button opens a volume panel, and the slider sets the level (zero is silent)", async () => {
   const g = await openGame({ storage: true });
   const pop = g.$("volPop"), slider = g.$("volSlider");
   assert.ok(!pop.classList.contains("show"), "panel starts closed");
@@ -199,11 +199,14 @@ test("the Sound button opens a volume panel, and the slider and Mute button work
   slider.value = "20";
   slider.dispatchEvent(new g.w.Event("input", { bubbles: true }));
   assert.equal(g.w.localStorage.getItem("rithmo_volume"), "0.2", "the level is remembered");
-  g.click(g.$("btnMute"));
-  assert.equal(g.$("btnMute").textContent, "Unmute");
-  assert.equal(g.$("btnSound").querySelector(".ico").textContent, "\u{1F507}", "icon shows muted");
-  g.click(g.$("btnMute"));
-  assert.equal(g.$("btnMute").textContent, "Mute");
+  assert.equal(g.$("btnSound").querySelector(".ico").textContent, "\u{1F509}", "icon shows a quiet speaker");
+  assert.equal(g.d.getElementById("btnMute"), null, "there is no separate Mute button");
+  slider.value = "0";
+  slider.dispatchEvent(new g.w.Event("input", { bubbles: true }));
+  assert.equal(g.$("btnSound").querySelector(".ico").textContent, "\u{1F507}", "icon shows muted at zero");
+  slider.value = "70";
+  slider.dispatchEvent(new g.w.Event("input", { bubbles: true }));
+  assert.equal(g.$("btnSound").querySelector(".ico").textContent, "\u{1F50A}", "icon returns when raised");
   g.click(g.d.body);
   assert.ok(!pop.classList.contains("show"), "clicking elsewhere closes the panel");
   g.click(g.$("btnSound"));
