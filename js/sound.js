@@ -11,7 +11,8 @@ var RithmoSound = (function () {
   function create(c, dest) {
     var comp = c.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.25;
-    var master = c.createGain(); master.gain.value = 0.85;
+    var MASTER_MAX = 0.85; // loudness at full volume
+    var master = c.createGain(); master.gain.value = MASTER_MAX * 0.25; // starts at the game's default of half volume
     var bus = c.createGain();
     var hall = c.createConvolver(); hall.buffer = hallImpulse(c);
     var wet = c.createGain(); wet.gain.value = 0.3;
@@ -123,7 +124,12 @@ var RithmoSound = (function () {
         bell(D.D2, 1.1, 0.5, 3.6);
       }
     }
-    return { play: play };
+    function setVolume(v) { // v runs 0 to 1; the squared curve makes the slider feel even to the ear
+      v = Math.max(0, Math.min(1, +v || 0));
+      var g = MASTER_MAX * v * v, now = c.currentTime || 0;
+      if (master.gain.setTargetAtTime) master.gain.setTargetAtTime(g, now, 0.015); else master.gain.value = g;
+    }
+    return { play: play, setVolume: setVolume };
   }
   return { create: create };
 })();

@@ -24,7 +24,7 @@ To run it on your own computer instead, download this repository and open `index
 ## What is in it
 
 - **Medieval look:** parchment board with a gold halfway line, gilded and oxblood pieces drawn as SVG, illuminated banner, and bundled period-style fonts.
-- **Medieval sound:** plucked lute notes, church bells, a war drum and a chanting choir chord, all synthesized in the browser (no audio files). Notes come from the Dorian mode on D.
+- **Medieval sound:** plucked lute notes, church bells, a war drum and a chanting choir chord, all synthesized in the browser (no audio files). Notes come from the Dorian mode on D. Tap **Sound** to open a volume slider and a Mute button; your setting is remembered.
 - **Made for beginners:** a guided first move, a Hint button from the "Court Mathematician", and a red **Danger** warning (with the pieces ringed) when the computer could complete a winning Harmony next move.
 - **Two difficulty levels:** Apprentice (looks one move ahead, makes the odd mistake) and Scholar (looks two moves ahead).
 - **Works on phones:** the header rolls up after your first move, the toolbar fits on one row, and a score strip shows captures (tap a total to see the captured pieces).

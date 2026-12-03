@@ -24,6 +24,13 @@ async function openGame(opts) {
       const st = w.setTimeout.bind(w);
       w.setTimeout = (fn, ms) => st(fn, Math.min(ms || 0, 4));
       w.confirm = () => true;
+      if (opts.storage || opts.volume) { // jsdom has no storage for local files, so give the page a simple stand-in
+        const store = {};
+        if (opts.volume) store.rithmo_volume = opts.volume;
+        Object.defineProperty(w, "localStorage", { value: {
+          getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; },
+        } });
+      }
       w.Math.random = seeded(opts.seed || 1);
       if (opts.narrow) w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
       w.addEventListener("error", (e) => errors.push(String(e.message)));
@@ -180,4 +187,34 @@ test("a whole game by clicking: scores, captured-piece popup and ending all work
     assert.ok(g.gameOver() || moves >= 220);
     assert.deepEqual(g.errors, []);
   } finally { g.close(); }
+});
+
+test("the Sound button opens a volume panel, and the slider and Mute button work", async () => {
+  const g = await openGame({ storage: true });
+  const pop = g.$("volPop"), slider = g.$("volSlider");
+  assert.ok(!pop.classList.contains("show"), "panel starts closed");
+  assert.equal(slider.value, "50", "default is half volume");
+  g.click(g.$("btnSound"));
+  assert.ok(pop.classList.contains("show"), "tapping Sound opens the panel");
+  slider.value = "20";
+  slider.dispatchEvent(new g.w.Event("input", { bubbles: true }));
+  assert.equal(g.w.localStorage.getItem("rithmo_volume"), "0.2", "the level is remembered");
+  g.click(g.$("btnMute"));
+  assert.equal(g.$("btnMute").textContent, "Unmute");
+  assert.equal(g.$("btnSound").querySelector(".ico").textContent, "\u{1F507}", "icon shows muted");
+  g.click(g.$("btnMute"));
+  assert.equal(g.$("btnMute").textContent, "Mute");
+  g.click(g.d.body);
+  assert.ok(!pop.classList.contains("show"), "clicking elsewhere closes the panel");
+  g.click(g.$("btnSound"));
+  g.d.dispatchEvent(new g.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.ok(!pop.classList.contains("show"), "Escape closes the panel");
+  assert.deepEqual(g.errors, []);
+  g.close();
+});
+
+test("a saved volume is restored when the page loads", async () => {
+  const g = await openGame({ volume: "0.8" });
+  assert.equal(g.$("volSlider").value, "80");
+  g.close();
 });

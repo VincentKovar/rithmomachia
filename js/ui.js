@@ -14,6 +14,9 @@
   var hintSrc = null, hintDest = null;
   var threatInfo = null; // {pieceIds, dest} while the opponent threatens a Harmony
   var soundOn = true;
+  var VOL_KEY = "rithmo_volume";
+  var volume = 0.5; // 0 to 1, the slider's setting; half volume is the default
+  try { var savedVol = parseFloat(localStorage.getItem(VOL_KEY)); if (savedVol >= 0 && savedVol <= 1) volume = savedVol; } catch (e) { /* storage unavailable */ }
   var difficulty = "apprentice";
   var autoEndTimer = null;
 
@@ -184,6 +187,7 @@
       if (!synth) {
         actx = new (window.AudioContext || window.webkitAudioContext)();
         synth = RithmoSound.create(actx);
+        synth.setVolume(volume);
       }
       if (actx.state === "suspended") actx.resume();
       synth.play(kind);
@@ -563,11 +567,49 @@
 
   document.getElementById("btnEndTurn").addEventListener("click", endTurn);
   document.getElementById("btnHint").addEventListener("click", giveHint);
-  document.getElementById("btnSound").addEventListener("click", function () {
+  /* ---------- volume: the Sound button opens a small slider panel ---------- */
+  var btnSound = document.getElementById("btnSound");
+  var volPop = document.getElementById("volPop");
+  var volSlider = document.getElementById("volSlider");
+  var btnMute = document.getElementById("btnMute");
+  function refreshSoundUI() {
+    var silent = !soundOn || volume === 0;
+    btnSound.querySelector(".ico").textContent = silent ? "\u{1F507}" : (volume < 0.4 ? "\u{1F509}" : "\u{1F50A}");
+    btnMute.textContent = soundOn ? "Mute" : "Unmute";
+    volSlider.value = Math.round(volume * 100);
+  }
+  function placeVolPop() { // sit just under the Sound button, kept inside the toolbar
+    var bar = volPop.parentNode;
+    var left = btnSound.offsetLeft + btnSound.offsetWidth / 2 - volPop.offsetWidth / 2;
+    left = Math.max(0, Math.min(left, bar.clientWidth - volPop.offsetWidth));
+    volPop.style.left = left + "px";
+    volPop.style.top = (btnSound.offsetTop + btnSound.offsetHeight + 6) + "px";
+  }
+  function closeVolPop() { volPop.classList.remove("show"); btnSound.setAttribute("aria-expanded", "false"); }
+  btnSound.setAttribute("aria-haspopup", "true");
+  btnSound.setAttribute("aria-expanded", "false");
+  btnSound.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (volPop.classList.contains("show")) { closeVolPop(); return; }
+    volPop.classList.add("show"); placeVolPop(); btnSound.setAttribute("aria-expanded", "true");
+  });
+  volPop.addEventListener("click", function (e) { e.stopPropagation(); });
+  document.addEventListener("click", closeVolPop);
+  volSlider.addEventListener("input", function () {
+    volume = volSlider.value / 100;
+    if (volume > 0) soundOn = true; // moving the slider up un-mutes
+    if (synth) synth.setVolume(volume);
+    try { localStorage.setItem(VOL_KEY, String(volume)); } catch (e) { /* ignore */ }
+    refreshSoundUI();
+  });
+  volSlider.addEventListener("change", function () { playSound("toggle"); }); // let you hear the new level
+  btnMute.addEventListener("click", function () {
     soundOn = !soundOn;
-    this.querySelector(".ico").textContent = soundOn ? "\u{1F50A}" : "\u{1F507}";
+    if (soundOn && volume === 0) { volume = 0.5; if (synth) synth.setVolume(volume); }
+    refreshSoundUI();
     if (soundOn) playSound("toggle");
   });
+  refreshSoundUI();
   function gameInProgress() {
     return Object.keys(game.pieces).some(function (id) {
       var p = game.pieces[id];
@@ -625,7 +667,7 @@
   document.getElementById("capsClose").addEventListener("click", function () { capsOverlay.classList.remove("show"); });
   capsOverlay.addEventListener("click", function (e) { if (e.target === capsOverlay) capsOverlay.classList.remove("show"); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { capsOverlay.classList.remove("show"); document.getElementById("rulesOverlay").classList.remove("show"); }
+    if (e.key === "Escape") { closeVolPop(); capsOverlay.classList.remove("show"); document.getElementById("rulesOverlay").classList.remove("show"); }
   });
 
   /* ---------- the header rolls up like a scroll on phones ---------- */
